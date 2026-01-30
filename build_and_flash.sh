@@ -131,14 +131,19 @@ if $FLASH_ENABLED; then
         cp ../output/release/S100_MCU_SIP_V2.0/S100_MCU_RELEASE.elf ./S100_MCU_RELEASE_$PROJECT_NAME.elf
         FIRMWARE_FILE="S100_MCU_RELEASE_$PROJECT_NAME.elf"
     fi
-    scp $FIRMWARE_FILE $REMOTE_USER@$TARGET_IP:$REMOTE_DEST_DIR/
+    sshpass -p 'root' scp $FIRMWARE_FILE $REMOTE_USER@$TARGET_IP:$REMOTE_DEST_DIR/
     rm $FIRMWARE_FILE
 
     # 复位MCU1设备
     if $RESET_ENABLED; then
         print_info "正在复位mcu1... 请输入ssh密码（如果需要）"
-        ssh $REMOTE_USER@$TARGET_IP \
-            "cd /sys/class/remoteproc/remoteproc_mcu0 && echo stop > state && sleep 1 && echo $FIRMWARE_FILE > firmware && echo start > state"
+
+        sshpass -p 'root' ssh $REMOTE_USER@$TARGET_IP "cd /sys/class/remoteproc/remoteproc_mcu0 && echo stop > state"
+        sleep 1
+        sshpass -p 'root' ssh $REMOTE_USER@$TARGET_IP "cd /sys/class/remoteproc/remoteproc_mcu0 && echo $FIRMWARE_FILE > firmware"
+        sshpass -p 'root' ssh $REMOTE_USER@$TARGET_IP "cd /sys/class/remoteproc/remoteproc_mcu0 && echo start > state"
+            
+
         print_info "mcu1已复位"
     fi
 fi
