@@ -1,0 +1,2 @@
+# RDK-S100-MCU-Build-and-Flash
+用于RDK S100 MCU的一键编译、烧录、Reset脚本
